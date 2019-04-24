@@ -45,3 +45,5 @@ Takes 1.4 seconds without the proxy it will take about 5.5 seconds when the impl
     1000000 wrapped-ResolveOnceAndGetInt invocations took 00:00:02.1714159
     1000000 wrapped-ResolveOnceAndGetIntAsync invocations took 00:00:05.4872995
 
+## Usage
+This project is used in the [SolidRpc](https://github.com/aarrgard/solidrpc/wiki) project to implement the rpc bindings.
