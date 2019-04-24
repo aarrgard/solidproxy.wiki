@@ -3,7 +3,7 @@ A solid proxy can be configured in a similar way as the ASP.Net Core middleware.
 
 ![solidproxy.png](solidproxy.png)
 
-A simple logging middleware can be build like this:
+A simple logging middleware can be built like this:
 
     public class MethodConsoleLogger<TObject, TMethodType, TPipeline> 
        : ISolidProxyInvocationStep<TObject, TMethodType, TPipeline>
