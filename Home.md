@@ -31,8 +31,8 @@ Of course there is going to be overhead in this type of solution. If you are loo
 
 Comparing invocations performed directly on the resolved object and invocations through the proxy we can see an overhead of approximately 3-4 times when using async tasks. If a million invocations such as
 
-    for(int i = 0; i &lt; 1000*1000; i++) {
-      await serviceProvider.GetRequiredService&lt;ITestInterface&gt;().GetIntAsync(i);
+    for(int i = 0; i < 1000*1000; i++) {
+      await serviceProvider.GetRequiredService<ITestInterface>().GetIntAsync(i);
     }
 
 Takes 1.4 seconds without the proxy it will take about 5.5 seconds when the implementation is wrapped using the solid proxy. There is a test case called "InvocationOverheadTest" that emits the actual numbers. Since we are converting all the types into Task&lt;T&gt; objects in the pipeline we get an enormous overhead when comparing with primitive structures such as int.
