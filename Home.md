@@ -22,7 +22,7 @@ A simple logging middleware can be build like this:
     }
 
 ## So whats going on here
-The proxy uses the type converter to box all the return values as Tasks<TPipeline>. This means that regardless of if you have a method that returns an int or Task<int> the pipline will operate on the Task<int>. When the pipeline has finished exectuting the return type is then converted back the method type.
+The proxy uses the type converter to box all the return values as Tasks&lt;TPipeline&gt;. This means that regardless of if you have a method that returns an int or Task&lt;int&gt; the pipline will operate on the Task&lt;int&gt;. When the pipeline has finished exectuting the return type is converted back the method type.
 
 At any stage in the pipeline the execution can be aborted by returning a result or throwing an exception.
 
@@ -31,11 +31,11 @@ Of course there is going to be overhead in this type of solution. If you are loo
 
 Comparing invocations performed directly on the resolved object and invocations through the proxy we can see an overhead of approximately 3-4 times when using async tasks. If a million invocations such as
 
-    for(int i = 0; i < 1000*1000; i++) {
-      await serviceProvider.GetRequiredService<ITestInterface>().GetIntAsync(i);
+    for(int i = 0; i &lt; 1000*1000; i++) {
+      await serviceProvider.GetRequiredService&lt;ITestInterface&gt;().GetIntAsync(i);
     }
 
-Takes 1.4 seconds without the proxy it will take about 5.5 seconds when the implementation is wrapped using the solid proxy. There is a test case called "InvocationOverheadTest" that emits the actual numbers. Since we are converting all the types into Task<T> objects in the pipeline we get an enormous overhead when comparing with primitive structures such as int.
+Takes 1.4 seconds without the proxy it will take about 5.5 seconds when the implementation is wrapped using the solid proxy. There is a test case called "InvocationOverheadTest" that emits the actual numbers. Since we are converting all the types into Task&lt;T&gt; objects in the pipeline we get an enormous overhead when comparing with primitive structures such as int.
 
     1000000 plain-ResolveAndGetInt invocations took 00:00:00.0764462
     1000000 plain-ResolveOnceAndGetInt invocations took 00:00:00.0077742
