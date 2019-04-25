@@ -45,5 +45,14 @@ Takes 1.4 seconds without the proxy it will take about 5.5 seconds when the impl
     1000000 wrapped-ResolveOnceAndGetInt invocations took 00:00:02.1714159
     1000000 wrapped-ResolveOnceAndGetIntAsync invocations took 00:00:05.4872995
 
+### Analyzing the numbers
+ * As you can see there is as 1000%(.007=>.076) overhead when resolving the actual implementation compared to just invoking the reference store in a variable. These numbers does not have anything to do with the SolidProxy since it has not been configured.
+
+ * The wrapped version shows a similar overhead of 250%(2.171=>5.814) when resolving the interface compared to not doing it.
+ * Wrapping an interface that returns a primitive the overhead becomes rediculous(0.076=>5.814). Almost x100 times slower.
+ * The async return values that uses the state machine shows a reasonable overhead of 350%(1.388=>5.487).
+
+Since the proxy is intended to be used at the peer of an application, perhaps replacing an existing ASP.Net Core middleware or implemeting retry policies, the overhead is probably acceptable. 
+
 ## Usage
 This project is used in the [SolidRpc](https://github.com/aarrgard/solidrpc/wiki) project to implement the rpc bindings.
