@@ -35,7 +35,7 @@ Comparing invocations performed directly on the resolved object and invocations 
       await serviceProvider.GetRequiredService<ITestInterface>().GetIntAsync(i);
     }
 
-Takes 1.4 seconds without the proxy it will take about 5.5 seconds when the implementation is wrapped using the solid proxy. There is a test case called "InvocationOverheadTest" that emits the actual numbers. Since we are converting all the types into Task&lt;T&gt; objects in the pipeline we get an enormous overhead when comparing with primitive structures such as int.
+Takes 1.4 seconds without the proxy it will take about 5.5 seconds when the implementation is wrapped using the solid proxy. There is a test case called "InvocationOverheadTest" that emits the actual numbers. Since we are converting all the types into Task&lt;T&gt; objects in the pipeline we get an enormous overhead when comparing with primitive structures such as int that does not use the state machine.
 
     1000000 plain-ResolveAndGetInt invocations took 00:00:00.0764462
     1000000 plain-ResolveOnceAndGetInt invocations took 00:00:00.0077742
