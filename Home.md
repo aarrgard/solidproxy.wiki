@@ -27,7 +27,7 @@ The proxy uses the type converter to box all the return values as Tasks&lt;TPipe
 At any stage in the pipeline the execution can be aborted by returning a result or throwing an exception.
 
 ## Overhead
-Of course there is going to be overhead in this type of solution. If you are looking for a pure AOP functionality this proxy is not meant for you. You will get much better performance from a framework such as [Postsharp](https://www.postsharp.net/).
+Of course there is going to be an overhead in this type of solution. If you are looking for a pure AOP functionality this proxy is not meant for you. You will get much better performance from a framework such as [Postsharp](https://www.postsharp.net/).
 
 Comparing invocations performed directly on the resolved object and invocations through the proxy we can see an overhead of approximately 3-4 times when using async tasks. If a million invocations such as
 
