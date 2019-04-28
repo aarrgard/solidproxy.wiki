@@ -39,7 +39,7 @@ Consider the following interface and handler:
       string GetInterfaceValue();
       string GetMethodValue();
     }
-    public class ConfiguartionHandler<TObject, TReturnType, TPipeline> : ISolidProxyInvocationStep<TObject, TReturnType, TPipeline> where TObject : class
+    public class ConfigurationHandler<TObject, TReturnType, TPipeline> : ISolidProxyInvocationStep<TObject, TReturnType, TPipeline> where TObject : class
     {
       public Task<TPipeline> Handle(Func<Task<TPipeline>> next, ISolidProxyInvocation<TObject, TReturnType, TPipeline> invocation)
       {
@@ -65,3 +65,54 @@ Then build the service provider and get the values:
     Assert.AreEqual("AssemblyValue", sp.GetRequiredService<IConfiguration>().GetAssemblyValue());
     Assert.AreEqual("InterfaceValue", sp.GetRequiredService<IConfiguration>().GetInterfaceValue());
     Assert.AreEqual("MethodValue", sp.GetRequiredService<IConfiguration>().GetMethodValue());
+
+## Configuration first
+Using strings as configuration keys can be error prone. Its usually better to use the "nameof" or "typeof" directives in order to keep the references up to date when refactoring. Another way of dealing with settings is using properties in an interface.
+
+We have a proxy that can delegate all calls to the configuration settings so why not use that when we configure the handlers. Accessing the property in the interface will query the settings scope for the 
+
+    "{methodInfo.DeclaringType.FullName}.{methodInfo.Name.Substring(4)}"'
+
+key. Using the return or parameter type of the method to determine storage type.
+
+If we also add a static delegate to the handler that returns the scope where the handler should be placed we can couple the aspect and handler together more tightly. 
+
+    public class InvocationStep<TObject, TRet...
+    {
+      public static Func<IInvocationStepConfiguration, ProxyScopeType> Matcher = conf => ...
+      ...
+      public InvocationStep(IInvocationStepConfiguration config) ...
+    }
+
+Notice that the argument of the constructor matches the argument in the matcher lamda. If they do not match you will get a runtime error when setting up the IoC container.
+
+Instead of using the lamdas to configure the handlers we can now use the settings interface. Consider a caching handler:
+
+    public interface ICacheSettings {
+      bool Enabled { get; set; }
+      TimeSpan CacheTimeout { get; set; }
+    }
+    public class CacheInvocationStep<TObject, TRet...
+    {
+      public static Func<ICacheSettings, ProxyScopeType> Matcher = conf => {
+        if(!conf.Enabled) return ProxyScopeType.None;
+        return ProxyScopeType.
+      }
+      public InvocationStep(ICacheSettings config) {
+        CacheTimeout = config.CacheTimeout;
+      }
+      ...
+    }
+
+The CacheInvocationStep is only injected in the call pipeline if the configuration has enabled it. So how do we enable it?
+
+    services.GetSolidConfigurationBuilder()'
+      .AsInterface<ICacheSettings>().Enabled = true;
+
+Will enable the cache handler on all the interfaces in the IoC container.
+
+    services.GetSolidConfigurationBuilder()
+      .ConfigureInterface<ITestInterface>()
+      .AsInterface<ICacheSettings>().Enabled = false;
+
+Will disable the cache for the ITestInterface. All other instances will have the cache enabled.
