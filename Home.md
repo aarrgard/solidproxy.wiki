@@ -26,6 +26,9 @@ The proxy uses the type converter to box all the return values as Tasks&lt;TPipe
 
 At any stage in the pipeline the execution can be aborted by returning a result or throwing an exception.
 
+## Setup
+The proxies and handlers are configured after the IoC container has been populated with your interfaces and classes. Have a look at the [setup](setup.md) page to get some examples.
+
 ## Overhead
 Of course there is going to be an overhead in this type of solution. If you are looking for a pure AOP functionality this proxy is not meant for you. You will get much better performance from a framework such as [Postsharp](https://www.postsharp.net/).
 
