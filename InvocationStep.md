@@ -106,7 +106,7 @@ Instead of using the lamdas to configure the handlers we can now use the setting
 
 The CacheInvocationStep is only injected in the call pipeline if the configuration has enabled it. So how do we enable it?
 
-    services.GetSolidConfigurationBuilder()'
+    services.GetSolidConfigurationBuilder()
       .AsInterface<ICacheSettings>().Enabled = true;
 
 Will enable the cache handler on all the interfaces in the IoC container.
