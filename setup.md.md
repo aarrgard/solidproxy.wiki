@@ -46,8 +46,6 @@ Register some types
     services.AddTransient<ISingletonInterface>();
     ...
 
-Notice that we also create an attribute that we will use later to select the methods that we want to intercept.
-
 ### 3. Implement the handlers.
 A very simple handler that always returns the default value of a method may look like this:
 
