@@ -49,7 +49,7 @@ Register some types
 ### 3. Implement the handlers.
 A very simple handler that always returns the default value of a method may look like this:
 
-    public class Handlers<TObject, TReturnType, TPipeline> : ISolidProxyInvocationStep<TObject, TReturnType, TPipeline> where TObject : class
+    public class InvocationStep<TObject, TReturnType, TPipeline> : ISolidProxyInvocationStep<TObject, TReturnType, TPipeline> where TObject : class
     {
         public Task<TPipeline> Handle(Func<Task<TPipeline>> next, ISolidProxyInvocation<TObject, TReturnType, TPipeline> invocation)
         {
@@ -60,7 +60,7 @@ A very simple handler that always returns the default value of a method may look
 ### 4. Apply AOP rules to registered types
 Now we are ready to register the handlers in the IoC container.
 
-    services.AddSolidProxyInvocationStep(typeof(Handler<,,>), mi => mi.Name == "GetValue" ? SolidScopeType.Method : SolidScopeType.None);
+    services.AddSolidProxyInvocationStep(typeof(InvocationStep<,,>), mi => mi.Name == "GetValue" ? SolidScopeType.Method : SolidScopeType.None);
 
 The IServiceCollection has an extension method AddSolidProxyInvocationStep that scans the registered types and calls the delegate for each method on the registered service. By returning one of the scopes 
   * None 
