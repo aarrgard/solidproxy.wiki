@@ -22,7 +22,7 @@ A simple logging middleware can be built like this:
     }
 
 ## So whats going on here
-The proxy uses the type converter to box all the return values as Tasks&lt;TPipeline&gt;. This means that regardless of whether you have a method that returns an int or Task&lt;int&gt; the pipline will operate on the Task&lt;int&gt;. When the pipeline has finished exectuting the return type is converted back the method type.
+The proxy uses the type converter to box all the return values as Task&lt;TPipeline&gt;. This means that regardless of whether you have a method that returns an int or Task&lt;int&gt; the pipline will operate on the Task&lt;int&gt;. When the pipeline has finished exectuting the return type is converted back the method type.
 
 At any stage in the pipeline the execution can be aborted by returning a result or throwing an exception.
 
