@@ -111,4 +111,6 @@ Will disable the cache for the ITestInterface. All other instances will have the
 ### Which scope is the handler placed in?
 If you use the lamda function to register a handler the lamda function returns a scope where the handler is placed. Using the interface syntax the hander is placed in the first scope where the configuration is applied. ie. If you configure the handler using an interface from the assembly scope the handler will be placed there. If you select a method on an interface only that method will get the handler in it´s pipeline.
 
-When the handler is invoked the configuration from the method will be supplied to the handler at runtime.
+Each method keeps it´s own list of steps to invoke. The step instances are created the first time the method is invoked and cached in the runtime settings. 
+
+Since the settings interface access the underlying configuration settings dynamically you will probably get better performance by copying the settings into the handler in the constructor.
