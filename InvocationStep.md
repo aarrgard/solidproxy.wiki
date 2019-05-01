@@ -84,7 +84,7 @@ By injecting the configuration on the handler we can determine which configurati
 
 Instead of using the lamdas to configure the handlers we can now use the settings interface. Consider a caching handler:
 
-    public interface ICacheSettings {
+    public interface ICacheSettings : ISolidProxyInvocationStepConfig {
       TimeSpan CacheTimeout { get; set; }
     }
     public class CacheInvocationStep<TObject, TRet...
@@ -109,4 +109,6 @@ Will enable the cache handler on all the interfaces in the IoC container.
 Will disable the cache for the ITestInterface. All other instances will have the cache enabled.
 
 ### Which scope is the handler placed in?
-If you use the lamda function to register a handler the lamda function returns a scope where the handler is placed. Using the interface syntax the hander is placed in the first scope where the configuration is applied. ie .if you configure the handler using an interface from the assembly scope the handler will be placed there. If you select a method on an interface only that method will get the handler in it´s pipeline.
+If you use the lamda function to register a handler the lamda function returns a scope where the handler is placed. Using the interface syntax the hander is placed in the first scope where the configuration is applied. ie. If you configure the handler using an interface from the assembly scope the handler will be placed there. If you select a method on an interface only that method will get the handler in it´s pipeline.
+
+When the handler is invoked the configuration from the method will be supplied to the handler at runtime.
