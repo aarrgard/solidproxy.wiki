@@ -75,11 +75,11 @@ We have a proxy that can delegate all calls to the configuration settings so why
 
 key. Using the return or parameter type of the method to determine storage type.
 
-By injecting the configuration on the handler we can determine which configuration that goes with which handler. 
+By adding a configuration method to the step we can determine which configuration that goes with which step. 
 
     public class InvocationStep<TObject, TRet...
     {
-      public InvocationStep(IInvocationStepConfiguration config) ...
+      public void Configure(IInvocationStepConfiguration config) ...
     }
 
 Instead of using the lamdas to configure the handlers we can now use the settings interface. Consider a caching handler:
@@ -89,7 +89,7 @@ Instead of using the lamdas to configure the handlers we can now use the setting
     }
     public class CacheInvocationStep<TObject, TRet...
     {
-      public InvocationStep(ICacheSettings config) {
+      public void Configure(ICacheSettings config) {
         CacheTimeout = config.CacheTimeout;
       }
       ...
