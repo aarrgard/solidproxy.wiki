@@ -108,9 +108,9 @@ Will enable the cache handler on all the interfaces in the IoC container.
 
 Will disable the cache for the ITestInterface. All other instances will have the cache enabled.
 
-### Which scope is the handler placed in?
+### In which scope is the handler placed?
 If you use the lamda function to register a handler the lamda function returns a scope where the handler is placed. Using the interface syntax the hander is placed in the first scope where the configuration is applied. ie. If you configure the handler using an interface from the assembly scope the handler will be placed there. If you select a method on an interface only that method will get the handler in it´s pipeline.
 
-Each method keeps it´s own list of steps to invoke. The step instances are created the first time the method is invoked and cached in the runtime settings. 
+Each method keeps it´s own list of steps to invoke. The step instances are created the first time the method is invoked and cached in the runtime settings. Disabling a step using the settings interface will remove the step from the pipeline.
 
 Since the settings interface access the underlying configuration settings dynamically you will probably get better performance by copying the settings into the handler in the constructor.
