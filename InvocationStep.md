@@ -67,7 +67,7 @@ Then build the service provider and get the values:
     Assert.AreEqual("MethodValue", sp.GetRequiredService<IConfiguration>().GetMethodValue());
 
 ## Configuration first
-Using strings as configuration keys can be error prone. Its usually better to use the "nameof" or "typeof" directives in order to keep the references up to date when refactoring. Another way of dealing with settings is using properties in an interface.
+Using strings as configuration keys can be error prone. Its usually better to use the "nameof" or "typeof" directives in order to keep the references up to date when refactoring. Another way of dealing with settings is to use properties in an interface.
 
 We have a proxy that can delegate all calls to the configuration settings so why not use that when we configure the handlers. Accessing the property in the interface will query the settings scope for the 
 
@@ -75,29 +75,20 @@ We have a proxy that can delegate all calls to the configuration settings so why
 
 key. Using the return or parameter type of the method to determine storage type.
 
-If we also add a static delegate to the handler that returns the scope where the handler should be placed we can couple the aspect and handler together more tightly. 
+By injecting the configuration on the handler we can determine which configuration that goes with which handler. 
 
     public class InvocationStep<TObject, TRet...
     {
-      public static Func<IInvocationStepConfiguration, ProxyScopeType> Matcher = conf => ...
-      ...
       public InvocationStep(IInvocationStepConfiguration config) ...
     }
-
-Notice that the argument of the constructor matches the argument in the matcher lamda. If they do not match you will get a runtime error when setting up the IoC container.
 
 Instead of using the lamdas to configure the handlers we can now use the settings interface. Consider a caching handler:
 
     public interface ICacheSettings {
-      bool Enabled { get; set; }
       TimeSpan CacheTimeout { get; set; }
     }
     public class CacheInvocationStep<TObject, TRet...
     {
-      public static Func<ICacheSettings, ProxyScopeType> Matcher = conf => {
-        if(!conf.Enabled) return ProxyScopeType.None;
-        return ProxyScopeType.
-      }
       public InvocationStep(ICacheSettings config) {
         CacheTimeout = config.CacheTimeout;
       }
@@ -116,3 +107,6 @@ Will enable the cache handler on all the interfaces in the IoC container.
       .AsInterface<ICacheSettings>().Enabled = false;
 
 Will disable the cache for the ITestInterface. All other instances will have the cache enabled.
+
+### Which scope is the handler placed in?
+If you use the lamda function to register a handler the lamda function returns a scope where the handler is placed. Using the interface syntax the hander is placed in the first scope where the configuration is applied. ie .if you configure the handler using an interface from the assembly scope the handler will be placed there. If you select a method on an interface only that method will get the handler in it´s pipeline.
