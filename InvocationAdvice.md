@@ -19,11 +19,16 @@ The following picture illustrates how the handlers are invoked:
 
 ![solidproxy-invocationadvice.png](solidproxy-invocationadvice.png)
 
-To add and advice to all the interfaces in the IoC container just do:
+The container to the left is an ordinary container without any aspects applied. The one to the right has been configured by doing:
 
-    serviceCollection.AddSolidProxyInvocationStep(typeof(MyHandler<,,>), true);
+    serviceCollection.AddSolidProxyAdvice(typeof(InvocatiionAdvice1<,,>), true);
+    serviceCollection.ConfigureInterface<InterfaceY>().AddSolidProxyAdvice(typeof(InvocatiionAdvice2<,,>), true);
+    serviceCollection.ConfigureInterface<InterfaceY>().ConfigureMethod(o => o.MethodA()).AddSolidProxyAdvice(typeof(InvocatiionAdvice3<,,>), true);
+    serviceCollection.ConfigureInterface<InterfaceY>().ConfigureMethod(o => o.MethodB()).AddSolidProxyAdvice(typeof(InvocatiionAdvice4<,,>), true);
+    serviceCollection.ConfigureInterface<InterfaceZ>().ConfigureMethod(o => o.MethodC()).AddSolidProxyAdvice(typeof(InvocatiionAdvice3<,,>), true);
+    serviceCollection.ConfigureInterface<InterfaceZ>().ConfigureMethod(o => o.MethodC()).AddSolidProxyAdvice(typeof(InvocatiionAdvice4<,,>), true);
 
-This will replace all the interfaces registered in the service collection with a proxy that delegates the call to the advices and then to the implementation. The implementation is invoked with an ordinary advice placed last in the advice pipeline:
+The implementation is invoked by an advice placed last in the advice pipeline:
 
     public async Task<TAdvice> Handle(Func<Task<TAdvice>> next, ISolidProxyInvocation<TObject, TMethod, TAdvice> invocation)
     {
