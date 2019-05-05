@@ -5,12 +5,12 @@ A solid proxy can be configured in a similar way as the ASP.Net Core middleware.
 
 A simple logging middleware can be built like this:
 
-    public class MethodConsoleLogger<TObject, TMethodType, TPipeline> 
-       : ISolidProxyInvocationStep<TObject, TMethodType, TPipeline>
+    public class MethodConsoleLogger<TObject, TMethod, TAdvice> 
+       : ISolidProxyInvocationAdvice<TObject, TMethod, TAdvice>
     {
-        public async Task<TPipeline> Handle(
-            Func<Task<TPipeline>> next, 
-            ISolidProxyInvocation<TObject, TMethodType, TPipeline> invocation)
+        public async Task<TMethod> Handle(
+            Func<Task<TAdvice>> next, 
+            ISolidProxyInvocation<TObject, TMethodType, TAdvice> invocation)
         {
             try {
                 Console.WriteLine($"Entering {invocation.Configuration.MethodInfo.Name}");
@@ -22,14 +22,14 @@ A simple logging middleware can be built like this:
     }
 
 ## So whats going on here
-The proxy uses the type converter to box all the return values as Task&lt;TPipeline&gt;. This means that regardless of whether you have a method that returns an int or Task&lt;int&gt; the pipline will operate on the Task&lt;int&gt;. When the pipeline has finished exectuting the return type is converted back the method type.
+The proxy uses the type converter to box all the return values as Task&lt;TAdvice&gt;. This means that regardless of whether you have a method that returns an int or Task&lt;int&gt; the pipline will operate on the Task&lt;int&gt;. When the pipeline has finished exectuting the return type is converted back the method type.
 
 At any stage in the pipeline the execution can be aborted by returning a result or throwing an exception.
 
 ## Setup
-The proxies and handlers are configured after the IoC container has been populated with your interfaces and classes. Have a look at the [setup](Setup) page to get some examples.
+The proxies and advices are configured after the IoC container has been populated with your interfaces and classes. Have a look at the [setup](Setup) page to get some examples.
 
-You can also have a look at the [InvocationStep](InvocationStep) page to get a better idea of how the invocation steps(middleware) can be implemented.
+You can also have a look at the [InvocationAdvice](InvocationAdvice) page to get a better idea of how the aop advices(middleware) can be implemented.
 
 ## Overhead
 Of course there is going to be an overhead in this type of solution. If you are looking for a pure AOP functionality this proxy is not meant for you. You will get much better performance from a framework such as [Postsharp](https://www.postsharp.net/).
