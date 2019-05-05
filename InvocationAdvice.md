@@ -21,12 +21,13 @@ The following picture illustrates how the handlers are invoked:
 
 The container to the left is an ordinary container without any aspects applied. The one to the right has been configured by doing:
 
-    serviceCollection.AddSolidProxyAdvice(typeof(InvocatiionAdvice1<,,>), true);
-    serviceCollection.ConfigureInterface<InterfaceY>().AddSolidProxyAdvice(typeof(InvocatiionAdvice2<,,>), true);
-    serviceCollection.ConfigureInterface<InterfaceY>().ConfigureMethod(o => o.MethodA()).AddSolidProxyAdvice(typeof(InvocatiionAdvice3<,,>), true);
-    serviceCollection.ConfigureInterface<InterfaceY>().ConfigureMethod(o => o.MethodB()).AddSolidProxyAdvice(typeof(InvocatiionAdvice4<,,>), true);
-    serviceCollection.ConfigureInterface<InterfaceZ>().ConfigureMethod(o => o.MethodC()).AddSolidProxyAdvice(typeof(InvocatiionAdvice3<,,>), true);
-    serviceCollection.ConfigureInterface<InterfaceZ>().ConfigureMethod(o => o.MethodC()).AddSolidProxyAdvice(typeof(InvocatiionAdvice4<,,>), true);
+    var cb = serviceCollection.GetSolidConfigurationBuilder();
+    cb.AddSolidProxyAdvice(typeof(InvocatiionAdvice1<,,>), true);
+    cb.ConfigureInterface<InterfaceY>().AddSolidProxyAdvice(typeof(InvocatiionAdvice2<,,>), true);
+    cb.ConfigureInterface<InterfaceY>().ConfigureMethod(o => o.MethodA()).AddSolidProxyAdvice(typeof(InvocatiionAdvice3<,,>), true);
+    cb.ConfigureInterface<InterfaceY>().ConfigureMethod(o => o.MethodB()).AddSolidProxyAdvice(typeof(InvocatiionAdvice4<,,>), true);
+    cb.ConfigureInterface<InterfaceZ>().ConfigureMethod(o => o.MethodC()).AddSolidProxyAdvice(typeof(InvocatiionAdvice3<,,>), true);
+    cb.ConfigureInterface<InterfaceZ>().ConfigureMethod(o => o.MethodC()).AddSolidProxyAdvice(typeof(InvocatiionAdvice4<,,>), true);
 
 The implementation is invoked by an advice placed last in the advice pipeline:
 
