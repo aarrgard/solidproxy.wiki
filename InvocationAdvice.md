@@ -1,5 +1,5 @@
-# InvocationStep
-An invocation step corresponds to the Middelware in an Asp.Net Core application. A step can be registered and configured at different scopes so that they can share information such as settings.
+# InvocationAdvice
+An invocation advice corresponds to the middelware in an Asp.Net Core application. An advice can be registered by specifying a cutpoint(labda) that selects which method that the advice applies to.
 
 ## Invocation Scopes and settings
 The five invocation scopes are:
@@ -11,26 +11,34 @@ The five invocation scopes are:
 
 Only the Global->Method scopes can be configured programatically. Once the application has started the runtime scope may be used to cache settings provided in any of the lower scopes or instances resolved by the IoC container.
 
-When an invocation step evaluates it can search for settings in the different scopes. Starting from the Runtime scope and moving up through the Method, Interface, Assembly and then finally the global scope.
+When an advice evaluates it can search for settings in the different scopes. Starting from the Runtime scope and moving up through the Method, Interface, Assembly and then finally the global scope.
 
-Invocation steps may be regared as just a setting. Each scope has it´s own list(ordered) of steps that should be invoked when the method is invoked. The invocation starts at the Global scope and calls all the steps there. We then look at the assembly level for the steps registered there and so forth.
+The advices (or middlewares) are registered as an ordered list for each method definition. The order that they are added is the same order that they are evaluated.
 
 The following picture illustrates how the handlers are invoked:
 
-![solidproxy-invocationstep.png](solidproxy-invocationstep.png)
+![solidproxy-invocationadvice.png](solidproxy-invocationadvice.png)
 
-To add and invocation handler to the global scope do:
+To add and advice to all the interfaces in the IoC container just do:
 
-    serviceCollection.AddSolidProxyInvocationStep(typeof(MyHandler<,,>), mi => InvocationStepScope.Global);
+    serviceCollection.AddSolidProxyInvocationStep(typeof(MyHandler<,,>), true);
 
-This will replace all the interfaces registered in the service collection with a proxy that delegates the call to the invocations steps and then to the implementation.
+This will replace all the interfaces registered in the service collection with a proxy that delegates the call to the advices and then to the implementation. The implementation is invoked with an ordinary advice placed last in the advice pipeline:
+
+    public async Task<TAdvice> Handle(Func<Task<TAdvice>> next, ISolidProxyInvocation<TObject, TMethod, TAdvice> invocation)
+    {
+      var impl = (TObject)ImplementationFactory.Invoke(invocation.ServiceProvider);
+      var res = (TMethod)MethodInfo.Invoke(impl, invocation.Arguments);
+      return await s_converter.Invoke(res);
+    }
+
 
 ### SolidConfigurationBuilder
-When the call is delegated to a handler it is sometimes neccessary to configure some settings for that hander. One example might be when we want to use some sort of transport and have to configure the host where the implementation resides. The host setting may be configured at the different scopes by using the SolidConfigurationBuilder.
+When the call is delegated to an advice it is sometimes neccessary to configure some settings for that advice. One example might be when we want to use some sort of transport and have to configure the host where the implementation resides. The host setting may be configured at the different scopes by using the SolidConfigurationBuilder.
 
     var cb = serviceCollection.GetSolidConfigurationBuilder();
 
-Consider the following interface and handler:
+Consider the following interface and advice:
   
     public interface IConfiguration
     {
@@ -39,9 +47,9 @@ Consider the following interface and handler:
       string GetInterfaceValue();
       string GetMethodValue();
     }
-    public class ConfigurationHandler<TObject, TReturnType, TPipeline> : ISolidProxyInvocationStep<TObject, TReturnType, TPipeline> where TObject : class
+    public class ConfigurationAdvice<TObject, TMethod, TAdvice> : ISolidProxyInvocationStep<TObject, TMethod, TAdvice> where TObject : class
     {
-      public Task<TPipeline> Handle(Func<Task<TPipeline>> next, ISolidProxyInvocation<TObject, TReturnType, TPipeline> invocation)
+      public Task<TPipeline> Handle(Func<Task<TAdvice>> next, ISolidProxyInvocation<TObject, TMethod, TAdvice> invocation)
       {
         var key = invocation.SolidProxyInvocationConfiguration.MethodInfo.Name;
         key = key.Substring(3);
@@ -69,25 +77,25 @@ Then build the service provider and get the values:
 ## Configuration first
 Using strings as configuration keys can be error prone. Its usually better to use the "nameof" or "typeof" directives in order to keep the references up to date when refactoring. Another way of dealing with settings is to use properties in an interface.
 
-We have a proxy that can delegate all calls to the configuration settings so why not use that when we configure the handlers. Accessing the property in the interface will query the settings scope for the 
+We have a proxy that can delegate all calls to the configuration settings so why not use that when we configure the advices. Accessing the property in the advice configuration interface will query the settings scope for the 
 
     "{methodInfo.DeclaringType.FullName}.{methodInfo.Name.Substring(4)}"'
 
 key. Using the return or parameter type of the method to determine storage type.
 
-By adding a configuration method to the step we can determine which configuration that goes with which step. 
+By adding a configuration method to the advice we can determine which configuration that goes with which advice. 
 
-    public class InvocationStep<TObject, TRet...
+    public class InvocationAdvice<TObject, TRet...
     {
-      public void Configure(IInvocationStepConfiguration config) ...
+      public void Configure(IInvocationAdviceConfiguration config) ...
     }
 
 Instead of using the lamdas to configure the handlers we can now use the settings interface. Consider a caching handler:
 
-    public interface ICacheSettings : ISolidProxyInvocationStepConfig {
+    public interface ICacheSettings : ISolidProxyInvocationAdviceConfig {
       TimeSpan CacheTimeout { get; set; }
     }
-    public class CacheInvocationStep<TObject, TRet...
+    public class CacheInvocationAdvice<TObject, TRet...
     {
       public void Configure(ICacheSettings config) {
         CacheTimeout = config.CacheTimeout;
@@ -95,22 +103,19 @@ Instead of using the lamdas to configure the handlers we can now use the setting
       ...
     }
 
-The CacheInvocationStep is only injected in the call pipeline if the configuration has enabled it. So how do we enable it?
+The CacheInvocationAdvice is only injected in the call pipeline if the configuration has enabled it. So how do we enable it?
 
     services.GetSolidConfigurationBuilder()
-      .ConfigureStep<ICacheSettings>().Enabled = true;
+      .ConfigureAdvice<ICacheSettings>().Enabled = true;
 
 Will enable the cache handler on all the interfaces in the IoC container.
 
     services.GetSolidConfigurationBuilder()
       .ConfigureInterface<ITestInterface>()
-      .ConfigureStep<ICacheSettings>().Enabled = false;
+      .ConfigureAdvice<ICacheSettings>().Enabled = false;
 
 Will disable the cache for the ITestInterface. All other instances will have the cache enabled.
 
-### In which scope is the handler placed?
-If you use the lamda function to register a handler the lamda function returns a scope where the handler is placed. Using the interface syntax the hander is placed in the first scope where the configuration is applied. ie. If you configure the handler using an interface from the assembly scope the handler will be placed there. If you select a method on an interface only that method will get the handler in it´s pipeline.
+Each method keeps it´s own list of steps to invoke. The step instances are created the first time the method is invoked and cached in the runtime settings. Disabling a step using the settings interface will remove(not add) the step from the advice pipeline.
 
-Each method keeps it´s own list of steps to invoke. The step instances are created the first time the method is invoked and cached in the runtime settings. Disabling a step using the settings interface will remove the step from the pipeline.
-
-Since the settings interface access the underlying configuration settings dynamically you will probably get better performance by copying the settings into the handler in the constructor.
+Since the settings interface access the underlying configuration settings dynamically you will probably get better performance by copying the settings into the handler in the constructor as in the exaple above.
