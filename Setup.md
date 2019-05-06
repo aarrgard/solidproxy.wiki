@@ -17,11 +17,10 @@ So the basic setup involves:
 
 1. Create the IoC container
 1. Populate the container with your interfaces and implementations
-1. Implement the handlers.
+1. Implement the advices.
 1. Apply AOP rules to registered types
-   1. Select which handler that should be injected
-   1. Select the rules that the handler applies to
-   1. Select in which scope that the handler shold be registered.
+   1. Select which advice that should be injected
+   1. Select the rules(pointcuts) that the handler applies to
 1. Instantiate the service provider. 
 1. Use the the service provider. 
 
@@ -46,31 +45,23 @@ Register some types
     services.AddTransient<ISingletonInterface>();
     ...
 
-### 3. Implement the handlers.
-A very simple handler that always returns the default value of a method may look like this:
+### 3. Implement the advice.
+A very simple advice that always returns the default value of a method may look like this:
 
-    public class InvocationStep<TObject, TReturnType, TPipeline> : ISolidProxyInvocationStep<TObject, TReturnType, TPipeline> where TObject : class
+    public class InvocationAdvice<TObject, TMethod, TAdvice> : ISolidProxyInvocationStep<TObject, TMethod, TAdvice> where TObject : class
     {
-        public Task<TPipeline> Handle(Func<Task<TPipeline>> next, ISolidProxyInvocation<TObject, TReturnType, TPipeline> invocation)
+        public Task<TAdvice> Handle(Func<Task<TAdvice>> next, ISolidProxyInvocation<TObject, TMethod, TAdvice> invocation)
         {
-           return Task.FromResult(default(TPipeline));
+           return Task.FromResult(default(TAdvice));
        }
     }
 
 ### 4. Apply AOP rules to registered types
-Now we are ready to register the handlers in the IoC container.
+Now we are ready to register the aspects in the IoC container.
 
-    services.AddSolidProxyInvocationStep(typeof(InvocationStep<,,>), mi => mi.Name == "GetValue" ? SolidScopeType.Method : SolidScopeType.None);
+    services.AddSolidProxyInvocationAdvice(typeof(InvocationAdvice<,,>), mi => mi.Name == "GetValue");
 
-The IServiceCollection has an extension method AddSolidProxyInvocationStep that scans the registered types and calls the delegate for each method on the registered service. By returning one of the scopes 
-  * None 
-  * Global
-  * Assembly 
-  * Interface
-  * Method 
-
-the handler will be added to a list in that scope. 
-The "None" scope means that the implementation will be left alone - ie as it was registered in the first place. All the other scopes will replace the implementation with a proxy and setup a call pipeline for the implementation.
+The IServiceCollection has an extension method AddSolidProxyInvocationAdvice that scans the registered types and calls the delegate for each method on the registered service that the advice can be applied to.
 
 ### 5. Instantiate the service provider. 
 
