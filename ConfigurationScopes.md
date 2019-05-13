@@ -6,7 +6,7 @@ There are four scopes that can hold the configuration for the advices when setti
 * Interface
 * Method
 
-Some IoC containers support multiple registrations for the same interface. The solid proxy infrastructure supports very little support for those types of registrations. However when the concrete instances of the proxy is created they can use different runtime configurations. There are two types of runtime configurations
+Some IoC containers support multiple registrations for the same interface. The solid proxy infrastructure has very little support for those types of registrations. However when the concrete instances of the proxy is created they can use different runtime configurations. There are two types of runtime configurations
 
 * Interface
 * Method
