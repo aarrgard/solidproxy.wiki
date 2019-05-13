@@ -13,4 +13,4 @@ Some IoC containers support multiple registrations for the same interface. The s
 
 When a proxy is created it uses the runtime version of the interface configuration. The relationships between the scopes are depicted below.
 
-![solidproxy-configurationscopes.png](solidproxy-configurationscopes.png)
+![solidproxy-configurationscope.png](solidproxy-configurationscope.png)
