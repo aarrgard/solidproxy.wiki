@@ -29,7 +29,7 @@ At any stage in the pipeline the execution can be aborted by returning a result 
 ## Setup
 The proxies and advices are configured after the IoC container has been populated with your interfaces and classes. Have a look at the [setup](Setup) page to get some examples.
 
-You can also have a look at the [InvocationAdvice](InvocationAdvice) page to get a better idea of how the aop advices(middleware) can be implemented.
+You can also have a look at the [InvocationAdvice](InvocationAdvice) page to get a better idea of how the aop advices(middleware) can be implemented or [configured](ConfigurationScopes).
 
 ## Overhead
 Of course there is going to be an overhead in this type of solution. If you are looking for a pure AOP functionality this proxy is not meant for you. You will get much better performance from a framework such as [Postsharp](https://www.postsharp.net/).
