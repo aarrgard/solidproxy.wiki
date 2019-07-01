@@ -2,7 +2,7 @@
 The core part of the solid proxy relies on the [DynamicProxy](https://github.com/castleproject/Core/blob/master/docs/dynamicproxy.md) implemented by [http://www.castleproject.org/](http://www.castleproject.org/). This allows us to use different IoC containers. The core implementation uses the [IServiceProvider](https://docs.microsoft.com/en-us/dotnet/api/system.iserviceprovider.getservice) to get services from the IoC container which most providers support. If not it is quite simple to write your own.
 
 ## Frameworks
-The proxy is primarily intended to run in a .Net Core environment. All of the projectse targets .Net standard 2.0 so there shouldn´t be any problem using it in any of the frameworks compatible with that version.
+The proxy is primarily intended to run in a .Net Core environment. All of the projects targets .Net standard 2.0 so there shouldn´t be any problem using it in any of the frameworks compatible with that version.
 
 ## Container support
 There is "out of the box" support for the [Dependency Injection](https://github.com/aspnet/Extensions/tree/master/src/DependencyInjection) extensions in .Net Core. By using the abstractions it should be possible to use any of the IoC containers that supports these abstractions. The SolidProxy.MicrosoftDI uses these abstractions to configure the container.
