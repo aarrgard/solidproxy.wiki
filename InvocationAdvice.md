@@ -124,4 +124,4 @@ Will disable the cache for the ITestInterface. All other instances will have the
 
 Each method keeps it´s own list of steps to invoke. The step instances are created the first time the method is invoked and cached in the runtime settings. Disabling a step using the settings interface will remove(not add) the step from the advice pipeline.
 
-Since the settings interface access the underlying configuration settings dynamically you will probably get better performance by copying the settings into the handler in the constructor as in the exaple above.
+Since the settings interface access the underlying configuration settings dynamically you will probably get better performance by copying the settings into the handler in the constructor as in the exapmle above.
