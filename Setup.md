@@ -59,7 +59,8 @@ A very simple advice that always returns the default value of a method may look 
 ### 4. Apply AOP rules to registered types
 Now we are ready to register the aspects in the IoC container.
 
-    services.AddSolidProxyInvocationAdvice(typeof(InvocationAdvice<,,>), mi => mi.Name == "GetValue");
+    services.GetSolidConfigurationBuilder()
+      .AddAdvice(typeof(InvocationAdvice<,,>), mi => mi.MethodInfo.Name == "GetValue");
 
 The IServiceCollection has an extension method AddSolidProxyInvocationAdvice that scans the registered types and calls the delegate for each method on the registered service that the advice can be applied to.
 
